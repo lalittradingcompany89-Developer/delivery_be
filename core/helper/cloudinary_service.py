@@ -1,5 +1,17 @@
+import logging
+
+import cloudinary.exceptions
 import cloudinary.uploader
-from django.conf import settings
+from rest_framework import status
+from rest_framework.exceptions import APIException
+
+logger = logging.getLogger(__name__)
+
+
+class ImageUploadFailed(APIException):
+    status_code = status.HTTP_502_BAD_GATEWAY
+    default_detail = "Image upload failed. Please try again, or try a different image."
+    default_code = "image_upload_failed"
 
 
 def upload_image(file, folder="products"):
@@ -10,11 +22,13 @@ def upload_image(file, folder="products"):
     DB — Product.main_image_url / ProductImage.image_url are plain
     URLFields, no local media storage involved.
 
-    Uses an unsigned upload preset (CLOUDINARY_UPLOAD_PRESET) rather than
-    the API key/secret — sidesteps API keys that are scoped without
-    upload ("create") permission, and only needs the account's cloud_name.
+    Signed with the account's API key/secret, so it doesn't depend on an
+    unsigned upload preset existing in whichever Cloudinary account is
+    configured. The key needs upload ("create") permission.
     """
-    result = cloudinary.uploader.unsigned_upload(
-        file, settings.CLOUDINARY_UPLOAD_PRESET, folder=folder
-    )
+    try:
+        result = cloudinary.uploader.upload(file, folder=folder)
+    except cloudinary.exceptions.Error as exc:
+        logger.exception("Cloudinary upload failed")
+        raise ImageUploadFailed() from exc
     return result["secure_url"]

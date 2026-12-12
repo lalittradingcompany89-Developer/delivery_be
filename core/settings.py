@@ -320,10 +320,6 @@ FIREBASE_CREDENTIALS_PATH = str(BASE_DIR / _firebase_creds) if _firebase_creds a
 CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME", "")
 CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY", "")
 CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET", "")
-# Unsigned upload preset (Cloudinary dashboard → Settings → Upload →
-# Upload presets, mode "Unsigned"). Used instead of the API key/secret so
-# uploads work regardless of that key's action scopes.
-CLOUDINARY_UPLOAD_PRESET = os.environ.get("CLOUDINARY_UPLOAD_PRESET", "uploads")
 
 cloudinary.config(
     cloud_name=CLOUDINARY_CLOUD_NAME,
